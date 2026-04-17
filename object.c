@@ -104,6 +104,13 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
     // 1. Build header: "<type> <size>\0"
     char header[64];
     int header_len = snprintf(header, sizeof(header), "%s %zu", type_str, len) + 1; // +1 for '\0'
+    
+    // Allocate full object buffer
+    size_t full_len = (size_t)header_len + len;
+    uint8_t *full = malloc(full_len);
+    if (!full) return -1;
+    memcpy(full, header, header_len);
+    memcpy(full + header_len, data, len);
 }
 
 // Read an object from the store.
