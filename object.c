@@ -111,6 +111,9 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
     if (!full) return -1;
     memcpy(full, header, header_len);
     memcpy(full + header_len, data, len);
+    
+    // 2. Compute hash of full object
+    compute_hash(full, full_len, id_out);
 }
 
 // Read an object from the store.
