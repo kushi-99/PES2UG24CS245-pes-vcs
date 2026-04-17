@@ -236,4 +236,20 @@ int index_add(Index *index, const char *path) {
     // Get file metadata
     struct stat st;
     if (stat(path, &st) != 0) return -1;
+    
+    // Find or create index entry
+    IndexEntry *entry = index_find(index, path);
+    if (!entry) {
+        if (index->count >= MAX_INDEX_ENTRIES) return -1;
+        entry = &index->entries[index->count++];
+        snprintf(entry->path, sizeof(entry->path), "%s", path);
+    }
+
+    entry->hash = blob_id;
+    entry->mtime_sec = (uint64_t)st.st_mtime;
+    entry->size = (uint32_t)st.st_size;
+    // Determine mode
+    entry->mode = (st.st_mode & S_IXUSR) ? 0100755 : 0100644;
+
+    return index_save(index);
 }
